@@ -156,7 +156,7 @@
         batang: { label: '고운바탕', family: "'Gowun Batang'", css: 'https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/index.css', fixed: true }
     };
     var WEIGHTS = [[300, '얇게'], [400, '보통'], [500, '중간'], [600, '굵게']];
-    var VIEW_DEF = { fs: 11, fw: 400, font: 'pretendard', style: 'kakao', meBg: '#0b84fe', meFg: '#ffffff', pfz: 85, receipts: true };
+    var VIEW_DEF = { fs: 11, fw: 400, font: 'pretendard', style: 'kakao', meBg: '#0b84fe', meFg: '#ffffff', pfz: 85, receipts: true, stamps: true };
     function viewPrefs() { try { return Object.assign({}, VIEW_DEF, JSON.parse(localStorage.getItem('clip_view') || '{}')); } catch (e) { return Object.assign({}, VIEW_DEF); } }
     function hexOK(v) { return /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(String(v || '').trim()); }
     function saveView(v) { try { localStorage.setItem('clip_view', JSON.stringify(v)); } catch (e) {} applyView(); }
@@ -313,7 +313,7 @@
         for (var i = start; i < list.length; i++) {
             var m = list[i], prev = i > start ? list[i - 1] : null, next = list[i + 1];
             if (imsg) {      // 아이메시지: 날짜가 바뀌거나 1시간 넘게 비면 가운데 시간 표시
-                if (!prev || dayOf(prev.at) !== dayOf(m.at) || minutesBetween(prev.at, m.at) > 60) out.push('<div class="day stamp"><span>' + stampLabel(m.at) + '</span></div>');
+                if (vp.stamps !== false && (!prev || dayOf(prev.at) !== dayOf(m.at) || minutesBetween(prev.at, m.at) > 60)) out.push('<div class="day stamp"><span>' + stampLabel(m.at) + '</span></div>');
             } else if (!prev || dayOf(prev.at) !== dayOf(m.at)) out.push('<div class="day"><span>' + dayLabel(dayOf(m.at)) + '</span></div>');
             var sameAsPrev = prev && prev.from === m.from && dayOf(prev.at) === dayOf(m.at);
             var first = !sameAsPrev || (m.from === 'ai' && prev.at.slice(0, 16) !== m.at.slice(0, 16) && prev.at !== m.at && minutesBetween(prev.at, m.at) > 5);
@@ -862,6 +862,8 @@
             + (vw.style === 'imessage' ? '<div class="desc" style="margin-top:6px">아이메시지 스타일에서는 카톡 테마 파일이 적용되지 않아요</div>' : '') + '</div>'
             + (vw.style === 'imessage' ? '<div class="field"><div class="lab">내 말풍선 색</div><div class="inline"><div class="swatch" style="background:' + esc(vw.meBg) + '"></div><input type="text" data-vc="meBg" value="' + esc(vw.meBg) + '" placeholder="#0b84fe" autocapitalize="off"></div></div>'
                 + '<div class="field"><div class="lab">내 글자 색</div><div class="inline"><div class="swatch" style="background:' + esc(vw.meFg) + '"></div><input type="text" data-vc="meFg" value="' + esc(vw.meFg) + '" placeholder="#ffffff" autocapitalize="off"></div></div>' : '')
+            + (vw.style === 'imessage' ? '<div class="field"><div class="lab">가운데 시간 표시</div><div class="desc">날짜가 바뀌거나 1시간 넘게 쉬면 가운데 뜨는 시간</div><div class="seg" data-view="stamps">'
+                + [['1', '켜기'], ['0', '끄기']].map(function (x) { return '<button type="button" data-v="' + x[0] + '" class="' + ((vw.stamps !== false) === (x[0] === '1') ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></div>' : '')
             + '<div class="field"><div class="lab">읽음 표시</div><div class="desc">아이메시지는 "읽음·전달됨", 카톡은 노란 1</div><div class="seg" data-view="receipts">'
             + [['1', '켜기'], ['0', '끄기']].map(function (x) { return '<button type="button" data-v="' + x[0] + '" class="' + ((vw.receipts !== false) === (x[0] === '1') ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div></div>'
             + '<div class="field"><div class="lab">말풍선 글자 크기</div><div class="stepper"><button type="button" id="fs-down">−</button><span>' + vw.fs + 'px</span><button type="button" id="fs-up">+</button></div></div>'
@@ -930,6 +932,7 @@
             else if (vseg.getAttribute('data-view') === 'fw') v.fw = Number(b.getAttribute('data-v'));
             else if (vseg.getAttribute('data-view') === 'style') v.style = b.getAttribute('data-v');
             else if (vseg.getAttribute('data-view') === 'receipts') v.receipts = b.getAttribute('data-v') === '1';
+            else if (vseg.getAttribute('data-view') === 'stamps') v.stamps = b.getAttribute('data-v') === '1';
             else v.font = b.getAttribute('data-v');
             saveView(v);
             var y = ss.scrollTop; renderSettings(); ss.scrollTop = y;
