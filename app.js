@@ -146,12 +146,18 @@
         batang: { label: '고운바탕', family: "'Gowun Batang'", css: 'https://cdn.jsdelivr.net/npm/@fontsource/gowun-batang@5/index.css', fixed: true }
     };
     var WEIGHTS = [[300, '얇게'], [400, '보통'], [500, '중간'], [600, '굵게']];
-    function viewPrefs() { try { return Object.assign({ fs: 11, fw: 400, font: 'pretendard' }, JSON.parse(localStorage.getItem('clip_view') || '{}')); } catch (e) { return { fs: 11, fw: 400, font: 'pretendard' }; } }
+    var VIEW_DEF = { fs: 11, fw: 400, font: 'pretendard', style: 'kakao', meBg: '#0b84fe', meFg: '#ffffff' };
+    function viewPrefs() { try { return Object.assign({}, VIEW_DEF, JSON.parse(localStorage.getItem('clip_view') || '{}')); } catch (e) { return Object.assign({}, VIEW_DEF); } }
+    function hexOK(v) { return /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(String(v || '').trim()); }
     function saveView(v) { try { localStorage.setItem('clip_view', JSON.stringify(v)); } catch (e) {} applyView(); }
     function applyView() {
         var v = viewPrefs(), f = FONTS[v.font] || FONTS.pretendard, app = $('app');
         app.style.setProperty('--fs', v.fs + 'px');
         app.style.setProperty('--fw', String(v.fw));
+        app.classList.toggle('imsg', v.style === 'imessage');
+        app.style.setProperty('--me-bg', hexOK(v.meBg) ? v.meBg : VIEW_DEF.meBg);
+        app.style.setProperty('--me-fg', hexOK(v.meFg) ? v.meFg : VIEW_DEF.meFg);
+        var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = v.style === 'imessage' ? '#f9f9f9' : '#b2c7da';
         app.style.setProperty('--font', f.family + ", -apple-system, BlinkMacSystemFont, system-ui, sans-serif");
         if (f.css && !document.querySelector('link[data-font="' + v.font + '"]')) {
             var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = f.css; l.setAttribute('data-font', v.font); document.head.appendChild(l);
@@ -261,20 +267,23 @@
             var sameAsPrev = prev && prev.from === m.from && dayOf(prev.at) === dayOf(m.at);
             var first = !sameAsPrev || (m.from === 'ai' && prev.at.slice(0, 16) !== m.at.slice(0, 16) && prev.at !== m.at && minutesBetween(prev.at, m.at) > 5);
             var lastOfMinute = !next || next.from !== m.from || next.at.slice(0, 16) !== m.at.slice(0, 16);
+            var lastOfGroup = !next || next.from !== m.from || dayOf(next.at) !== dayOf(m.at);
+            if (running && m.from === 'ai' && i === list.length - 1) lastOfGroup = false;   // 아래에 '입력 중' 말풍선이 붙음
+            var lc = lastOfGroup ? ' last' : '';
             var meta = '<div class="meta">' + (m.fav ? '<span class="fav">♥</span>' : '') + (lastOfMinute ? '<span>' + timeLabel(m.at) + '</span>' : '') + '</div>';
             var retry = (showRetry && m === lastMine) ? '<button class="retry" id="btn-retry" aria-label="다시 요청">↻</button>' : '';
             if (m.from === 'me') {
-                out.push('<div class="row me' + (first ? ' first-me gap' : '') + '"><div class="stack">' + bubbleHTML(m) + meta + retry + '</div></div>');
+                out.push('<div class="row me' + (first ? ' first-me gap' : '') + lc + '"><div class="stack">' + bubbleHTML(m) + meta + retry + '</div></div>');
             } else if (first) {
-                out.push('<div class="row ai first gap">' + avatarHTML() + '<div class="ai-col"><div class="nm">' + esc(name('ai')) + '</div><div class="stack">' + bubbleHTML(m) + meta + '</div></div></div>');
+                out.push('<div class="row ai first gap' + lc + '">' + avatarHTML() + '<div class="ai-col"><div class="nm">' + esc(name('ai')) + '</div><div class="stack">' + bubbleHTML(m) + meta + '</div></div></div>');
             } else {
-                out.push('<div class="row ai"><div class="stack">' + bubbleHTML(m) + meta + '</div></div>');
+                out.push('<div class="row ai' + lc + '"><div class="stack">' + bubbleHTML(m) + meta + '</div></div>');
             }
         }
         if (running) {
             var lastAI = list.length && list[list.length - 1].from === 'ai';
-            out.push(lastAI ? '<div class="row ai"><div class="stack"><div class="bubble typing"><i></i><i></i><i></i></div></div></div>'
-                : '<div class="row ai first gap">' + avatarHTML() + '<div class="ai-col"><div class="nm">' + esc(name('ai')) + '</div><div class="stack"><div class="bubble typing"><i></i><i></i><i></i></div></div></div></div>');
+            out.push(lastAI ? '<div class="row ai last"><div class="stack"><div class="bubble typing"><i></i><i></i><i></i></div></div></div>'
+                : '<div class="row ai first gap last">' + avatarHTML() + '<div class="ai-col"><div class="nm">' + esc(name('ai')) + '</div><div class="stack"><div class="bubble typing"><i></i><i></i><i></i></div></div></div></div>');
         }
         msgs.innerHTML = out.join('');
         $('head-avatar').setAttribute('data-avatar', '');
@@ -626,11 +635,16 @@
             + '</div>');
         var vw = viewPrefs();
         h.push('<div class="set-title">화면 (이 기기)</div><div class="card">'
+            + '<div class="field"><div class="lab">채팅 스타일</div><div class="seg" data-view="style">'
+            + [['kakao', '카톡'], ['imessage', '아이메시지']].map(function (x) { return '<button type="button" data-v="' + x[0] + '" class="' + (vw.style === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>'
+            + (vw.style === 'imessage' ? '<div class="desc" style="margin-top:6px">아이메시지 스타일에서는 카톡 테마 파일이 적용되지 않아요</div>' : '') + '</div>'
+            + (vw.style === 'imessage' ? '<div class="field"><div class="lab">내 말풍선 색</div><div class="inline"><div class="swatch" style="background:' + esc(vw.meBg) + '"></div><input type="text" data-vc="meBg" value="' + esc(vw.meBg) + '" placeholder="#0b84fe" autocapitalize="off"></div></div>'
+                + '<div class="field"><div class="lab">내 글자 색</div><div class="inline"><div class="swatch" style="background:' + esc(vw.meFg) + '"></div><input type="text" data-vc="meFg" value="' + esc(vw.meFg) + '" placeholder="#ffffff" autocapitalize="off"></div></div>' : '')
             + '<div class="field"><div class="lab">말풍선 글자 크기</div><div class="stepper"><button type="button" id="fs-down">−</button><span>' + vw.fs + 'px</span><button type="button" id="fs-up">+</button></div></div>'
             + '<div class="field"><div class="lab">글자 굵기</div><div class="seg" data-view="fw">' + WEIGHTS.map(function (w) { return '<button type="button" data-v="' + w[0] + '" class="' + (vw.fw === w[0] ? 'on' : '') + '">' + w[1] + '</button>'; }).join('') + '</div>'
             + ((FONTS[vw.font] || {}).fixed ? '<div class="desc" style="margin-top:6px">이 글꼴은 굵기가 정해져 있어서 잘 안 바뀔 수 있어요</div>' : '') + '</div>'
             + '<div class="field"><div class="lab">글꼴</div><div class="seg wrap" data-view="font">' + Object.keys(FONTS).map(function (k) { return '<button type="button" data-v="' + k + '" class="' + (vw.font === k ? 'on' : '') + '">' + FONTS[k].label + '</button>'; }).join('') + '</div>'
-            + '<div class="preview-bubble">이리와요. 안아줄게요.</div></div>'
+            + '<div class="preview-bubble"' + (vw.style === 'imessage' ? ' style="background:' + esc(vw.meBg) + ';color:' + esc(vw.meFg) + ';border-radius:17px"' : '') + '>이리와요. 안아줄게요.</div></div>'
             + '</div>');
         var th = window.Theme && Theme.current();
         h.push('<div class="set-title">테마</div><div class="card">'
@@ -664,6 +678,11 @@
     var ss = $('settings-scroll');
     ss.addEventListener('input', function (e) {
         var t = e.target, f = form; if (!f) return;
+        if (t.hasAttribute('data-vc')) {
+            var vv = t.value.trim(); if (vv && vv[0] !== '#') vv = '#' + vv;
+            if (hexOK(vv)) { var pv = viewPrefs(); pv[t.getAttribute('data-vc')] = vv; saveView(pv); t.previousElementSibling.style.background = vv; }
+            return;
+        }
         if (t.tagName === 'TEXTAREA') autoGrow(t, 600);
         if (t.hasAttribute('data-k')) f[t.getAttribute('data-k')] = t.value;
         else if (t.hasAttribute('data-p')) {
@@ -682,6 +701,7 @@
             if (b.id === 'fs-down') v.fs = Math.max(9, v.fs - 1);
             else if (b.id === 'fs-up') v.fs = Math.min(20, v.fs + 1);
             else if (vseg.getAttribute('data-view') === 'fw') v.fw = Number(b.getAttribute('data-v'));
+            else if (vseg.getAttribute('data-view') === 'style') v.style = b.getAttribute('data-v');
             else v.font = b.getAttribute('data-v');
             saveView(v);
             var y = ss.scrollTop; renderSettings(); ss.scrollTop = y;
