@@ -605,3 +605,5 @@ textarea { line-height: 1.5; }
 .menu button { font-size: var(--fs, 11px); padding: calc(var(--fs, 11px) * 1.05) 14px; }
 .tapbar button { font-size: calc(var(--fs, 11px) + 7px); height: calc(var(--fs, 11px) * 3.2); }
 .menu { min-width: calc(var(--fs, 11px) * 20); }
+#app.imsg .chat-head { justify-content: flex-start; }
+.pf-actions { gap: 1em; }

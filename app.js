@@ -556,7 +556,6 @@
         $('sheet-body').innerHTML = favs.length ? favs.map(function (m) { return resHTML(m); }).join('') : '<div class="empty">말풍선을 꾹 눌러 하트를 눌러 보세요</div>';
     });
     $('btn-reload').addEventListener('click', function () { reload(false); });
-    $('btn-call').addEventListener('click', function () { openCall(); });
 
     // ---------------------------------------------------------------- 전화 화면 (보여 주기만)
     var callT = null, callStart = 0;
@@ -667,7 +666,8 @@
     document.querySelector('.pf-actions').addEventListener('click', function (e) {
         var b = e.target.closest('[data-pf]'); if (!b) return;
         var a = b.getAttribute('data-pf');
-        if (a === 'search') openSheet('검색', true);
+        if (a === 'call') openCall();
+        else if (a === 'search') openSheet('검색', true);
         else if (a === 'favs') { pfTab = 'favs'; renderProfileTab(); }
         else { reload(false); }
     });
