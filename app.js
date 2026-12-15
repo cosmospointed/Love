@@ -157,6 +157,8 @@
         app.classList.toggle('imsg', v.style === 'imessage');
         app.style.setProperty('--me-bg', hexOK(v.meBg) ? v.meBg : VIEW_DEF.meBg);
         app.style.setProperty('--me-fg', hexOK(v.meFg) ? v.meFg : VIEW_DEF.meFg);
+        var inp = document.getElementById('input'); if (inp) inp.placeholder = v.style === 'imessage' ? 'iMessage' : '메시지 입력';
+        if (typeof renderChat === 'function' && document.getElementById('msgs')) { try { renderChat(); } catch (e) {} }
         var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = v.style === 'imessage' ? '#f9f9f9' : '#b2c7da';
         app.style.setProperty('--font', f.family + ", -apple-system, BlinkMacSystemFont, system-ui, sans-serif");
         if (f.css && !document.querySelector('link[data-font="' + v.font + '"]')) {
@@ -253,7 +255,7 @@
 
     function renderChat() {
         $('head-name').textContent = name('ai');
-        var list = store.chat;
+        var list = store.chat, imsg = viewPrefs().style === 'imessage';
         var start = Math.max(0, list.length - shown);
         var out = [];
         if (start > 0) out.push('<button class="more-btn" id="btn-more">이전 대화 더 보기</button>');
@@ -263,7 +265,9 @@
 
         for (var i = start; i < list.length; i++) {
             var m = list[i], prev = i > start ? list[i - 1] : null, next = list[i + 1];
-            if (!prev || dayOf(prev.at) !== dayOf(m.at)) out.push('<div class="day"><span>' + dayLabel(dayOf(m.at)) + '</span></div>');
+            if (imsg) {      // 아이메시지: 날짜가 바뀌거나 1시간 넘게 비면 가운데 시간 표시
+                if (!prev || dayOf(prev.at) !== dayOf(m.at) || minutesBetween(prev.at, m.at) > 60) out.push('<div class="day stamp"><span>' + stampLabel(m.at) + '</span></div>');
+            } else if (!prev || dayOf(prev.at) !== dayOf(m.at)) out.push('<div class="day"><span>' + dayLabel(dayOf(m.at)) + '</span></div>');
             var sameAsPrev = prev && prev.from === m.from && dayOf(prev.at) === dayOf(m.at);
             var first = !sameAsPrev || (m.from === 'ai' && prev.at.slice(0, 16) !== m.at.slice(0, 16) && prev.at !== m.at && minutesBetween(prev.at, m.at) > 5);
             var lastOfMinute = !next || next.from !== m.from || next.at.slice(0, 16) !== m.at.slice(0, 16);
@@ -295,6 +299,12 @@
         if (more) more.onclick = function () { var h = msgs.scrollHeight; shown += PAGE; renderChat(); msgs.scrollTop = msgs.scrollHeight - h; };
         var rt = $('btn-retry');
         if (rt) rt.onclick = function () { failed = false; trigger(); };
+    }
+    function stampLabel(at) {
+        var p = dayOf(at).split('-').map(Number), today = dayOf(stamp());
+        var hm = String(at).slice(11, 16);
+        if (dayOf(at) === today) return '오늘 ' + hm;
+        return p[0] + '년 ' + p[1] + '월 ' + p[2] + '일 ' + hm;
     }
     function minutesBetween(a, b) { return Math.abs(new Date(b) - new Date(a)) / 60000; }
 
@@ -370,7 +380,8 @@
 
     // ---------------------------------------------------------------- 보내기
     var input = $('input');
-    input.addEventListener('input', function () { autoGrow(input, 130); });
+    function syncComposer() { $('composer').classList.toggle('has-text', !!input.value.trim()); }
+    input.addEventListener('input', function () { autoGrow(input, 130); syncComposer(); });
     input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && isPC()) { e.preventDefault(); send(); }
     });
@@ -401,7 +412,7 @@
         var m = { id: uid('m'), from: 'me', text: text, at: stamp() };
         pendingIds[m.id] = 1;
         store.chat.push(m); failed = false;
-        input.value = ''; autoGrow(input, 130);
+        input.value = ''; autoGrow(input, 130); syncComposer();
         renderChat(); scrollBottom();
         saving++;
         try {
