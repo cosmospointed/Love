@@ -738,3 +738,9 @@ textarea { line-height: 1.5; }
 .fx-pick .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 #app .fx-pick button { height: auto; padding: .75em .2em; border-radius: 12px; background: #f2f2f6; font-size: var(--fs, 11px); text-align: center; border: 0; }
 #app.imsg .tap.by-ai { background: #e9e9eb; }
+
+/* 말풍선 길이 한계: 진짜 아이메시지처럼 화면의 약 2/3 (두 스타일 모두) */
+#app .row .bubble { max-width: min(68vw, 326px); }
+/* 편지 줄 간격 조금 좁게 */
+#app #letter-view .lt-text { line-height: 1.85; }
+#app #letter-view .reply { line-height: 1.7; }
