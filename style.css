@@ -485,3 +485,57 @@ textarea { line-height: 1.5; }
 /* 읽음 · 1 */
 .receipt { text-align: right; font-size: 9px; color: #8e8e93; margin: 2px 6px 0 0; font-weight: var(--fw, 500); animation: fadeIn .3s ease both; }
 .meta .one { color: #e6b800; font-weight: 700; font-size: 9px; }
+
+/* ---------- 전화 버튼 · 뒤로 버튼 */
+.ico { width: 20px; height: 20px; display: block; }
+#btn-call { display: none; }
+#app.imsg #btn-call { display: inline-flex; }
+#app.imsg .chat-head .back.solo { width: 40px; padding: 0; justify-content: center; }
+#app.imsg .chat-head .back.solo .chev { margin-left: -2px; }
+
+/* ---------- 전화 화면 */
+.call { position: absolute; inset: 0; z-index: 45; color: #fff; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+    background: linear-gradient(180deg, #4a4a4f 0%, #1c1c1e 100%); animation: fadeIn .3s ease both; }
+.call.closing { animation: fadeOut .3s ease both; }
+.call-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.call-bg.photo-bg::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+.call-bg.blur { filter: blur(30px) saturate(1.2); transform: scale(1.2); }
+.call-top { position: relative; margin-top: calc(var(--safe-t) + 70px); text-align: center; padding: 0 24px; }
+.call-name { font-size: 30px; letter-spacing: -0.02em; }
+.call-time { margin-top: 6px; font-size: 15px; opacity: .8; font-variant-numeric: tabular-nums; }
+.call-btns { position: relative; margin-top: auto; display: flex; gap: 46px; margin-bottom: 40px; }
+.call-btns button { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; font-size: 12px; }
+.call-btns .cb { width: 68px; height: 68px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: background .2s; }
+.call-btns .cb img { width: 28px; height: 28px; filter: invert(1); transition: filter .2s; }
+.call-btns button.on .cb { background: #fff; }
+.call-btns button.on .cb img { filter: none; }
+.call-end { position: relative; width: 72px; height: 72px; border-radius: 50%; background: #ff3b30; display: flex; align-items: center; justify-content: center;
+    margin-bottom: calc(var(--safe-b) + 56px); }
+.call-end img { width: 34px; height: 34px; filter: invert(1); }
+
+/* ---------- 설정 글자 작게 */
+#settings .plain-head h1, #letters .plain-head h1 { font-size: 19px; }
+#settings .card { padding: 14px; border-radius: 16px; }
+#settings .field > label, #settings .field .lab { font-size: 13px; }
+#settings .field .desc, #settings .hint { font-size: 11.5px; }
+#settings .set-title { font-size: 11.5px; margin: 16px 4px 6px; }
+#settings input[type=text], #settings input[type=number], #settings textarea, #settings select { font-size: 13.5px; padding: 9px 11px; border-radius: 10px; }
+#settings .btn { height: 36px; font-size: 13.5px; border-radius: 10px; }
+#settings .btn.small { height: 30px; font-size: 12.5px; padding: 0 10px; border-radius: 9px; }
+#settings .seg button { height: 30px; font-size: 12.5px; }
+#settings .kv { font-size: 13px; }
+#settings .stepper button { height: 30px; width: 36px; font-size: 16px; }
+#settings .stepper span { font-size: 13px; }
+#settings .field { margin-bottom: 12px; }
+#settings .field .cnt { font-size: 11px; }
+.tabs button { font-size: 13px; }
+
+/* ---------- 굵기 설정을 앱 글자 전부에 (제목은 한 단계 더 굵게) */
+#app, #app * { font-weight: var(--fw, 400); }
+#app h1, #app h2, #app h3, #app .set-title, #app .field > label, #app .field .lab, #app .btn, #app .tabs button.on,
+#app .pf-tabs button.on, #app .badge, #app .letter-item .d, #app .reply .who-s, #app .glass.pill, #app .seg button.on,
+#app .ai-col .nm, #app .chat-head .name, #app .stepper span, #app .call-name, #app .card h2, #app .modal h3 {
+    font-weight: min(900, calc(var(--fw, 400) + 200));
+}
+#app .bubble, #app .composer textarea, #app .meta, #app .day span, #app .receipt { font-weight: var(--fw, 400); }

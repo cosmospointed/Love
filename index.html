@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <div id="app">
@@ -66,7 +66,7 @@
         <button class="icon-btn heart" id="btn-favs" aria-label="하트 모아 보기">♡</button>
         <button class="icon-btn" id="btn-reload" aria-label="새로 고침">↻</button>
       </div>
-      <button type="button" class="glass round" id="btn-video" aria-label="새로 고침"><span class="vcam"></span></button>
+      <button type="button" class="glass round" id="btn-call" aria-label="전화"><img class="ico" src="icons/phone.png" alt=""></button>
     </header>
     <div class="msgs" id="msgs"></div>
     <form class="composer" id="composer">
@@ -158,13 +158,26 @@
     </div>
   </div>
 
+  <div class="call" id="call" hidden>
+    <div class="call-bg" id="call-bg"></div>
+    <div class="call-top">
+      <div class="call-name" id="call-name"></div>
+      <div class="call-time" id="call-time"></div>
+    </div>
+    <div class="call-btns">
+      <button type="button" data-c="mute"><span class="cb"><img src="icons/mute.png" alt=""></span>소리 끔</button>
+      <button type="button" data-c="speaker"><span class="cb"><img src="icons/speaker.png" alt=""></span>스피커</button>
+    </div>
+    <button type="button" class="call-end" id="call-end" aria-label="통화 종료"><img src="icons/end.png" alt=""></button>
+  </div>
+
   <div class="menu-back" id="menu" hidden><div class="menu" id="menu-box"></div></div>
   <div class="modal-back" id="modal" hidden><div class="modal" id="modal-box"></div></div>
   <div class="viewer" id="viewer" hidden><img id="viewer-img" alt=""></div>
   <div class="toast" id="toast" hidden></div>
 </div>
-<script src="core.js?v=13"></script>
-<script src="theme.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="core.js?v=14"></script>
+<script src="theme.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

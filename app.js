@@ -523,7 +523,38 @@
         $('sheet-body').innerHTML = favs.length ? favs.map(function (m) { return resHTML(m); }).join('') : '<div class="empty">말풍선을 꾹 눌러 하트를 눌러 보세요</div>';
     });
     $('btn-reload').addEventListener('click', function () { reload(false); });
-    $('btn-video').addEventListener('click', function () { reload(false); });
+    $('btn-call').addEventListener('click', function () { openCall(); });
+
+    // ---------------------------------------------------------------- 전화 화면 (보여 주기만)
+    var callT = null, callStart = 0;
+    function two(n) { return String(n).padStart(2, '0'); }
+    function openCall() {
+        $('call-name').textContent = name('ai');
+        $('call-time').textContent = '연결 중…';
+        document.querySelectorAll('#call [data-c]').forEach(function (b) { b.classList.remove('on'); });
+        var bg = $('call-bg'); bg.style.backgroundImage = ''; bg.classList.remove('photo-bg');
+        var src = cfg.call_bg || cfg.ai_photo;
+        if (src) Core.imageURL(src).then(function (u) { if (u) { bg.style.backgroundImage = 'url("' + u + '")'; bg.classList.add('photo-bg'); bg.classList.toggle('blur', !cfg.call_bg); } }).catch(function () {});
+        $('call').hidden = false;
+        clearInterval(callT); callStart = 0;
+        setTimeout(function () {
+            if ($('call').hidden) return;
+            callStart = Date.now(); tick();
+            callT = setInterval(tick, 1000);
+        }, 1600);
+    }
+    function tick() {
+        var s = Math.floor((Date.now() - callStart) / 1000), h = Math.floor(s / 3600);
+        $('call-time').textContent = (h ? h + ':' : '') + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+    }
+    $('call').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-c]'); if (b) b.classList.toggle('on');
+    });
+    $('call-end').addEventListener('click', function () {
+        clearInterval(callT);
+        $('call-time').textContent = '통화 종료';
+        setTimeout(function () { hideAnim($('call')); }, 700);
+    });
     $('btn-back').addEventListener('click', function () { markSeen(); go('letters'); });
     $('btn-profile').addEventListener('click', function () { openProfile(); });
 
@@ -542,6 +573,7 @@
         }
         var n = store.chat.filter(function (m) { return m.from === 'ai' && m.at > s; }).length;
         $('unread').textContent = n > 999 ? '999+' : String(n); $('unread').hidden = n === 0;
+        $('btn-back').classList.toggle('solo', n === 0);
     }
 
     // ---------------------------------------------------------------- 프로필
@@ -762,6 +794,8 @@
             + (f.ai_photo ? '<button class="btn small" id="set-photo-del">프사 지우기</button>' : '') + '</div><input type="file" id="set-photo-input" accept="image/*" hidden></div>'
             + '<div class="field"><label>AI 이름</label><input type="text" data-k="ai_name" value="' + esc(f.ai_name || '') + '"></div>'
             + '<div class="field"><label>나를 부를 이름</label><input type="text" data-k="user_name" value="' + esc(f.user_name || '') + '"></div>'
+            + '<div class="field"><label>전화 화면 배경</label><div class="desc">비워 두면 프사를 흐리게 깔아요</div><div class="row-btns"><button class="btn small" id="set-callbg">사진 고르기</button>'
+            + (f.call_bg ? '<button class="btn small" id="set-callbg-del">지우기</button>' : '') + '</div><input type="file" id="set-callbg-input" accept="image/*" hidden></div>'
             + '<div class="field"><label>프로필 한 줄</label><div class="desc">프로필 화면에서 이름 아래 작게</div><input type="text" data-k="ai_sub" value="' + esc(f.ai_sub || '') + '"></div>'
             + '<div class="field"><label>프로필 정보</label><div class="desc">한 줄에 하나씩 "이름: 내용"</div><textarea data-k="ai_info">' + esc(f.ai_info || '') + '</textarea></div>'
             + '<div class="field"><label>만난 날</label><div class="desc">예: 2026-06-15 · 프로필에 D+일수로 떠요</div><input type="text" data-k="met_date" value="' + esc(f.met_date || '') + '" placeholder="2026-06-15"></div>'
@@ -871,6 +905,8 @@
         if (bool) { form[bool.getAttribute('data-bool')] = b.getAttribute('data-v') === '1'; bool.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); }); updateSavebar(); return; }
         switch (b.id) {
             case 'set-photo': $('set-photo-input').click(); break;
+            case 'set-callbg': $('set-callbg-input').click(); break;
+            case 'set-callbg-del': delete form.call_bg; renderSettings(); break;
             case 'set-photo-del': delete form.ai_photo; renderSettings(); break;
             case 'theme-pick': $('theme-input').click(); break;
             case 'theme-reset': await Theme.reset(); renderSettings(); toast('기본 테마로 돌아왔어요'); break;
@@ -893,6 +929,14 @@
             toast('테마 입히는 중…', 8000);
             try { var t = await Theme.install(tf); renderSettings(); toast('"' + t.name + '" 테마를 입혔어요'); }
             catch (err) { toast(err.message || '테마를 못 읽었어요', 3500); }
+            return;
+        }
+        if (e.target.id === 'set-callbg-input') {
+            var cf = e.target.files && e.target.files[0]; e.target.value = '';
+            if (!cf) return;
+            toast('사진 올리는 중…', 8000);
+            try { var cu = await Core.uploadImage(cf, 'profile'); form.call_bg = cu.path; renderSettings(); toast('저장을 눌러야 바뀌어요'); }
+            catch (err) { toast(errMsg(err)); }
             return;
         }
         if (e.target.id !== 'set-photo-input') return;
