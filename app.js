@@ -112,9 +112,10 @@
     }
     function confirmBox(text, ok) { return modal({ text: text, ok: ok || '확인', danger: /삭제|지우/.test(ok || '') }); }
 
-    function menu(items) {      // [{ label, fn, danger }]
+    function menu(items, top) {      // [{ label, fn, danger }], top: 맨 위에 넣을 요소
         var box = $('menu-box');
         box.innerHTML = '';
+        if (top) box.appendChild(top);
         items.forEach(function (it) {
             var b = document.createElement('button'); b.textContent = it.label; if (it.danger) b.className = 'danger';
             b.onclick = function () { hideAnim($('menu')); it.fn(); };
@@ -245,19 +246,20 @@
         }).catch(function () {});
     }
 
+    function tapHTML(m) { return m.react ? '<span class="tap">' + esc(m.react) + '</span>' : ''; }
     function bubbleHTML(m) {
         var raw = String(m.text || '');
-        var t = stripOOC(raw);
+        var t = stripOOC(raw), tp = tapHTML(m);
         if (m.img) {
-            return '<div class="photo ' + (m.land ? 'land' : 'port') + '" data-id="' + esc(m.id) + '" data-img="' + esc(m.img) + '"><img alt="" data-src="' + esc(m.img) + '"></div>'
-                + (t ? '<div class="bubble" data-id="' + esc(m.id) + '">' + linkify(t) + '</div>' : '');
+            return '<div class="photo ' + (m.land ? 'land' : 'port') + '" data-id="' + esc(m.id) + '" data-img="' + esc(m.img) + '"><img alt="" data-src="' + esc(m.img) + '">' + (t ? '' : tp) + '</div>'
+                + (t ? '<div class="bubble" data-id="' + esc(m.id) + '">' + linkify(t) + tp + '</div>' : '');
         }
         if (m.from === 'ai') {
             var ph = PHOTO_RE.exec(raw.trim());
-            if (ph) return '<div class="photo land photo-card" data-id="' + esc(m.id) + '"><span class="cam">📷</span><span>' + esc(ph[1]) + '</span></div>';
+            if (ph) return '<div class="photo land photo-card" data-id="' + esc(m.id) + '"><span class="cam">📷</span><span>' + esc(ph[1]) + '</span>' + tp + '</div>';
         }
         if (m.from === 'me' && !t && hasOOC(raw)) return '<span class="ooc-chip" data-id="' + esc(m.id) + '" data-ooc="1">OOC</span>';
-        return '<div class="bubble" data-id="' + esc(m.id) + '">' + linkify(m.from === 'me' ? t : raw) + '</div>';
+        return '<div class="bubble" data-id="' + esc(m.id) + '">' + linkify(m.from === 'me' ? t : raw) + tp + '</div>';
     }
 
     function renderChat() {
@@ -270,6 +272,10 @@
         var lastMine = null;
         for (var j = list.length - 1; j >= 0; j--) if (list[j].from === 'me') { lastMine = list[j]; break; }
         var showRetry = failed && lastMine && lastMine.at > (store.answered_upto || '') && !running;
+        // 읽음 표시: 내 메시지 뒤에 시우 메시지가 있으면 읽은 것
+        var lastAIat = ''; list.forEach(function (x) { if (x.from === 'ai' && x.at > lastAIat) lastAIat = x.at; });
+        var readAt = '';
+        if (lastMine) list.forEach(function (x) { if (x.from === 'ai' && x.at >= lastMine.at && (!readAt || x.at < readAt)) readAt = x.at; });
 
         for (var i = start; i < list.length; i++) {
             var m = list[i], prev = i > start ? list[i - 1] : null, next = list[i + 1];
@@ -281,12 +287,14 @@
             var lastOfMinute = !next || next.from !== m.from || next.at.slice(0, 16) !== m.at.slice(0, 16);
             var lastOfGroup = !next || next.from !== m.from || dayOf(next.at) !== dayOf(m.at);
             if (running && m.from === 'ai' && i === list.length - 1) lastOfGroup = false;   // 아래에 '입력 중' 말풍선이 붙음
-            var lc = (lastOfGroup ? ' last' : '') + (anim && !known[m.id] ? ' pop' : '');
+            var lc = (lastOfGroup ? ' last' : '') + (anim && !known[m.id] ? ' pop' : '') + (m.react ? ' reacted' : '');
             known[m.id] = 1;
-            var meta = '<div class="meta">' + (m.fav ? '<span class="fav">♥</span>' : '') + (lastOfMinute ? '<span>' + timeLabel(m.at) + '</span>' : '') + '</div>';
+            var unread = !imsg && m.from === 'me' && m.at > lastAIat ? '<span class="one">1</span>' : '';
+            var meta = '<div class="meta">' + unread + (m.fav ? '<span class="fav">♥</span>' : '') + (lastOfMinute ? '<span>' + timeLabel(m.at) + '</span>' : '') + '</div>';
             var retry = (showRetry && m === lastMine) ? '<button class="retry" id="btn-retry" aria-label="다시 요청">↻</button>' : '';
             if (m.from === 'me') {
                 out.push('<div class="row me' + (first ? ' first-me gap' : '') + lc + '"><div class="stack">' + bubbleHTML(m) + meta + retry + '</div></div>');
+                if (imsg && m === lastMine && !showRetry) out.push('<div class="receipt">' + (readAt ? '읽음 ' + String(readAt).slice(11, 16) : '전달됨') + '</div>');
             } else if (first) {
                 out.push('<div class="row ai first gap' + lc + '">' + avatarHTML() + '<div class="ai-col"><div class="nm">' + esc(name('ai')) + '</div><div class="stack">' + bubbleHTML(m) + meta + '</div></div></div>');
             } else {
@@ -337,14 +345,40 @@
     onLongPress(msgs, '[data-id]', function (el) { msgMenu(el.getAttribute('data-id')); });
 
     function findMsg(id) { for (var i = 0; i < store.chat.length; i++) if (store.chat[i].id === id) return store.chat[i]; return null; }
+    var TAPS = ['❤️', '👍', '👎', '😂', '‼️', '❓'];
+    function firstEmoji(v) {
+        v = String(v || '').trim(); if (!v) return '';
+        if (window.Intl && Intl.Segmenter) { var it = new Intl.Segmenter('ko', { granularity: 'grapheme' }).segment(v)[Symbol.iterator]().next(); return it.value ? it.value.segment : ''; }
+        return Array.from(v)[0];
+    }
+    function setReact(id, e) {
+        var m = findMsg(id); if (!m) return;
+        var v = m.react === e ? '' : e;
+        if (v) m.react = v; else delete m.react;
+        renderChat();
+        patchMsg(id, function (x) { if (v) x.react = v; else delete x.react; }, '반응');
+    }
     function msgMenu(id) {
         var m = findMsg(id); if (!m) return;
+        var bar = document.createElement('div'); bar.className = 'tapbar';
+        TAPS.concat(['+']).forEach(function (e) {
+            var b = document.createElement('button'); b.type = 'button'; b.textContent = e;
+            if (e === '+') b.className = 'more';
+            else if (m.react === e) b.className = 'on';
+            b.onclick = async function () {
+                hideAnim($('menu'));
+                if (e !== '+') { setReact(id, e); return; }
+                var v = await modal({ title: '이모지 반응', text: '달고 싶은 이모지 하나를 넣어요.', input: true, ok: '달기' });
+                var one = firstEmoji(v); if (one) setReact(id, one);
+            };
+            bar.appendChild(b);
+        });
         menu([
             { label: m.fav ? '♡ 하트 빼기' : '♥ 하트', fn: function () { toggleFav(id); } },
             { label: '수정', fn: function () { editMsg(id); } },
             { label: '복사', fn: function () { copy(m.from === 'me' ? (stripOOC(m.text) || m.text) : m.text); } },
             { label: '삭제', danger: true, fn: function () { deleteMsg(id); } }
-        ]);
+        ], bar);
     }
     async function patchMsg(id, fn, msg) {
         try {
