@@ -609,5 +609,6 @@ textarea { line-height: 1.5; }
 .pf-actions { gap: 1em; }
 
 /* 입력 중 말풍선: 꼬리보다 낮지 않게 */
-#app.imsg .bubble.typing { padding: 0 14px; height: 36px; display: inline-flex; align-items: center; gap: 5px; border-radius: 18px; }
-#app.imsg .bubble.typing i { width: 8px; height: 8px; background: #8e8e93; }
+/* 일반 말풍선과 같은 높이 (글자 한 줄 + 위아래 여백) */
+#app.imsg .bubble.typing { padding: 0 12px; height: calc(var(--fs, 11px) * 1.45 + 14px); display: inline-flex; align-items: center; gap: 4px; border-radius: 17px; }
+#app.imsg .bubble.typing i { width: calc(var(--fs, 11px) * .6); height: calc(var(--fs, 11px) * .6); background: #8e8e93; }
