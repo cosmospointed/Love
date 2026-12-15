@@ -562,12 +562,11 @@
     var callT = null, callStart = 0;
     function two(n) { return String(n).padStart(2, '0'); }
     function openCall() {
-        $('call-name').textContent = name('ai');
+        $('call-name').textContent = name('ai'); paintAvatars();
         $('call-time').textContent = '연결 중…';
         document.querySelectorAll('#call [data-c]').forEach(function (b) { b.classList.remove('on'); });
         var bg = $('call-bg'); bg.style.backgroundImage = ''; bg.classList.remove('photo-bg');
-        var src = cfg.call_bg || cfg.ai_photo;
-        if (src) Core.imageURL(src).then(function (u) { if (u) { bg.style.backgroundImage = 'url("' + u + '")'; bg.classList.add('photo-bg'); bg.classList.toggle('blur', !cfg.call_bg); } }).catch(function () {});
+        if (cfg.call_bg) Core.imageURL(cfg.call_bg).then(function (u) { if (u) { bg.style.backgroundImage = 'url("' + u + '")'; bg.classList.add('photo-bg'); } }).catch(function () {});
         $('call').hidden = false;
         clearInterval(callT); callStart = 0;
         setTimeout(function () {
@@ -827,7 +826,7 @@
             + (f.ai_photo ? '<button class="btn small" id="set-photo-del">프사 지우기</button>' : '') + '</div><input type="file" id="set-photo-input" accept="image/*" hidden></div>'
             + '<div class="field"><label>AI 이름</label><input type="text" data-k="ai_name" value="' + esc(f.ai_name || '') + '"></div>'
             + '<div class="field"><label>나를 부를 이름</label><input type="text" data-k="user_name" value="' + esc(f.user_name || '') + '"></div>'
-            + '<div class="field"><label>전화 화면 배경</label><div class="desc">비워 두면 프사를 흐리게 깔아요</div><div class="row-btns"><button class="btn small" id="set-callbg">사진 고르기</button>'
+            + '<div class="field"><label>전화 화면 배경</label><div class="desc">비워 두면 아이폰처럼 어두운 회색이에요</div><div class="row-btns"><button class="btn small" id="set-callbg">사진 고르기</button>'
             + (f.call_bg ? '<button class="btn small" id="set-callbg-del">지우기</button>' : '') + '</div><input type="file" id="set-callbg-input" accept="image/*" hidden></div>'
             + '<div class="field"><label>프로필 한 줄</label><div class="desc">프로필 화면에서 이름 아래 작게</div><input type="text" data-k="ai_sub" value="' + esc(f.ai_sub || '') + '"></div>'
             + '<div class="field"><label>프로필 정보</label><div class="desc">한 줄에 하나씩 "이름: 내용"</div><textarea data-k="ai_info">' + esc(f.ai_info || '') + '</textarea></div>'

@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div id="app">
@@ -161,14 +161,20 @@
   <div class="call" id="call" hidden>
     <div class="call-bg" id="call-bg"></div>
     <div class="call-top">
-      <div class="call-name" id="call-name"></div>
-      <div class="call-time" id="call-time"></div>
+      <div class="avatar call-av" data-avatar></div>
+      <div class="call-who">
+        <div class="call-time" id="call-time"></div>
+        <div class="call-name" id="call-name"></div>
+      </div>
     </div>
-    <div class="call-btns">
-      <button type="button" data-c="mute"><span class="cb"><img src="icons/mute.png" alt=""></span>소리 끔</button>
-      <button type="button" data-c="speaker"><span class="cb"><img src="icons/speaker.png" alt=""></span>스피커</button>
+    <div class="call-grid">
+      <button type="button" data-c="audio"><span class="cb"><i class="mi mi-speaker"></i></span>오디오</button>
+      <button type="button" data-c="video"><span class="cb"><i class="mi mi-video"></i></span>FaceTime</button>
+      <button type="button" data-c="mute"><span class="cb"><i class="mi mi-mute"></i></span>소리 끔</button>
+      <button type="button" data-c="more"><span class="cb"><span class="dots3"><i></i><i></i><i></i></span></span>더 보기</button>
+      <button type="button" class="end" id="call-end"><span class="cb"><i class="mi mi-end"></i></span>종료</button>
+      <button type="button" data-c="keypad"><span class="cb"><span class="pad9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>키패드</button>
     </div>
-    <button type="button" class="call-end" id="call-end" aria-label="통화 종료"><img src="icons/end.png" alt=""></button>
   </div>
 
   <div class="menu-back" id="menu" hidden><div class="menu" id="menu-box"></div></div>
@@ -176,8 +182,8 @@
   <div class="viewer" id="viewer" hidden><img id="viewer-img" alt=""></div>
   <div class="toast" id="toast" hidden></div>
 </div>
-<script src="core.js?v=19"></script>
-<script src="theme.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="core.js?v=20"></script>
+<script src="theme.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>

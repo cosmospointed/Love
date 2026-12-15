@@ -494,26 +494,34 @@ textarea { line-height: 1.5; }
 #app.imsg .chat-head .back.solo { width: 40px; padding: 0; justify-content: center; }
 #app.imsg .chat-head .back.solo .chev { margin-left: -2px; }
 
-/* ---------- 전화 화면 */
-.call { position: absolute; inset: 0; z-index: 45; color: #fff; display: flex; flex-direction: column; align-items: center; overflow: hidden;
-    background: linear-gradient(180deg, #4a4a4f 0%, #1c1c1e 100%); animation: fadeIn .3s ease both; }
+/* ---------- 전화 화면 (아이폰 통화 화면처럼) */
+.call { position: absolute; inset: 0; z-index: 45; color: #fff; display: flex; flex-direction: column; overflow: hidden;
+    background: #262626; animation: fadeIn .3s ease both; }
 .call.closing { animation: fadeOut .3s ease both; }
 .call-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
-.call-bg.photo-bg::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.35); }
-.call-bg.blur { filter: blur(30px) saturate(1.2); transform: scale(1.2); }
-.call-top { position: relative; margin-top: calc(var(--safe-t) + 70px); text-align: center; padding: 0 24px; }
-.call-name { font-size: 30px; letter-spacing: -0.02em; }
-.call-time { margin-top: 6px; font-size: 15px; opacity: .8; font-variant-numeric: tabular-nums; }
-.call-btns { position: relative; margin-top: auto; display: flex; gap: 46px; margin-bottom: 40px; }
-.call-btns button { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; font-size: 12px; }
-.call-btns .cb { width: 68px; height: 68px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: background .2s; }
-.call-btns .cb img { width: 28px; height: 28px; filter: invert(1); transition: filter .2s; }
-.call-btns button.on .cb { background: #fff; }
-.call-btns button.on .cb img { filter: none; }
-.call-end { position: relative; width: 72px; height: 72px; border-radius: 50%; background: #ff3b30; display: flex; align-items: center; justify-content: center;
-    margin-bottom: calc(var(--safe-b) + 56px); }
-.call-end img { width: 34px; height: 34px; filter: invert(1); }
+.call-bg.photo-bg::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+.call-top { position: relative; display: flex; align-items: center; gap: 14px; margin-top: calc(var(--safe-t) + 54px); padding: 0 28px; }
+.call-av { width: 62px; height: 62px; border-radius: 50%; font-size: 22px; flex: none; }
+.call-who { min-width: 0; }
+.call-time { font-size: calc(var(--fs, 11px) + 6px); color: rgba(255,255,255,.55); font-variant-numeric: tabular-nums; }
+.call-name { font-size: calc(var(--fs, 11px) + 20px); letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.call-grid { position: relative; margin-top: auto; margin-bottom: calc(var(--safe-b) + 44px); padding: 0 34px;
+    display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 22px; justify-items: center; }
+.call-grid button { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; font-size: calc(var(--fs, 11px) + 3px); }
+.call-grid .cb { width: 78px; height: 78px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff;
+    background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.18); transition: background .2s, color .2s; }
+.call-grid .cb .mi { width: 38px; height: 38px; }
+.call-grid button.on .cb { background: #fff; color: #000; }
+.call-grid .end .cb { background: #e5342a; box-shadow: none; }
+.call-grid .end .cb .mi { width: 42px; height: 42px; }
+.mi-speaker { -webkit-mask-image: url(icons/speaker.png); mask-image: url(icons/speaker.png); }
+.mi-video { -webkit-mask-image: url(icons/video.png); mask-image: url(icons/video.png); }
+.mi-mute { -webkit-mask-image: url(icons/mute.png); mask-image: url(icons/mute.png); }
+.mi-end { -webkit-mask-image: url(icons/end.png); mask-image: url(icons/end.png); }
+.dots3 { display: flex; gap: 5px; }
+.dots3 i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pad9 { display: grid; grid-template-columns: repeat(3, 8px); gap: 4px; }
+.pad9 i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
 /* ---------- 설정 글자 작게 */
 #settings .plain-head h1, #letters .plain-head h1 { font-size: 19px; }
@@ -551,7 +559,7 @@ textarea { line-height: 1.5; }
 #letter-view .scroll { padding-top: calc(var(--safe-t) + 56px); }
 
 /* ---------- 아이콘 (그림을 글자색으로 칠함) */
-.mi { display: block; width: 1em; height: 1em; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.mi { display: block; width: 1em; height: 1em; background: currentColor; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .mi-search { -webkit-mask-image: url(icons/search.png); mask-image: url(icons/search.png); }
 .mi-heart { -webkit-mask-image: url(icons/heart.png); mask-image: url(icons/heart.png); }
 .mi-refresh { -webkit-mask-image: url(icons/refresh.png); mask-image: url(icons/refresh.png); }
@@ -559,7 +567,7 @@ textarea { line-height: 1.5; }
 .pf-actions .ic .mi { width: 1.05em; height: 1.05em; }
 
 /* 전화 버튼: 동그라미 없이 진회색 전화기 */
-.call-btn { width: 40px; height: 40px; display: none; align-items: center; justify-content: center; color: #3a3a3c; font-size: 23px; }
+.call-btn { width: 40px; height: 40px; display: none; align-items: center; justify-content: center; color: #6c6c70; font-size: 25px; }
 #app.imsg .call-btn { display: inline-flex; }
 
 /* ---------- 꾹 눌러도 아이폰 글자 선택·복사 창이 뜨지 않게 (입력칸만 예외) */
@@ -592,7 +600,7 @@ textarea { line-height: 1.5; }
 .writing { font-size: calc(var(--fs, 11px) + 2px); }
 .menu .tapbar button { padding: 0; width: auto; min-width: 0; text-align: center; }
 
-.tap img { width: 17px; height: 17px; display: block; }
+.tap img { width: 21px; height: 21px; display: block; }
 /* 꾹 눌렀을 때 메뉴 글자 = 말풍선 글자와 같은 크기 */
 .menu button { font-size: var(--fs, 11px); padding: calc(var(--fs, 11px) * 1.05) 14px; }
 .tapbar button { font-size: calc(var(--fs, 11px) + 7px); height: calc(var(--fs, 11px) * 3.2); }
