@@ -470,8 +470,9 @@ textarea { line-height: 1.5; }
 .photo { overflow: visible; }
 .photo img { border-radius: 14px; }
 .tap {
-    position: absolute; top: -14px; z-index: 2; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px;
-    display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 1;
+    position: absolute; top: -15px; z-index: 2; width: 28px; height: 28px; padding: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; text-align: center;
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
     background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.16), 0 0 0 2px var(--tap-ring, #fff);
     animation: zoomIn .25s cubic-bezier(.2,.9,.25,1.3) both;
 }
@@ -560,3 +561,33 @@ textarea { line-height: 1.5; }
 /* 전화 버튼: 동그라미 없이 진회색 전화기 */
 .call-btn { width: 40px; height: 40px; display: none; align-items: center; justify-content: center; color: #3a3a3c; font-size: 23px; }
 #app.imsg .call-btn { display: inline-flex; }
+
+/* ---------- 꾹 눌러도 아이폰 글자 선택·복사 창이 뜨지 않게 (입력칸만 예외) */
+#app { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#app input, #app textarea, #app .keybox { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+.tapbar button { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; line-height: 1; }
+
+/* ---------- 메뉴·확인창·검색·편지 글자도 '말풍선 글자 크기'를 따라감 */
+.menu { min-width: calc(var(--fs, 11px) * 21); }
+.menu button { font-size: calc(var(--fs, 11px) + 3px); padding: calc(var(--fs, 11px) * .95) 14px; }
+.tapbar button { font-size: calc(var(--fs, 11px) + 8px); height: calc(var(--fs, 11px) * 3.3); }
+.tapbar button.more { font-size: calc(var(--fs, 11px) + 9px); }
+.modal h3 { font-size: calc(var(--fs, 11px) + 4px); }
+.modal p { font-size: calc(var(--fs, 11px) + 2px); }
+.modal textarea { font-size: calc(var(--fs, 11px) + 3px); }
+.modal .btn { font-size: calc(var(--fs, 11px) + 2px); height: calc(var(--fs, 11px) * 3.4); }
+.sheet-head h2 { font-size: calc(var(--fs, 11px) + 6px); }
+#sheet-search { font-size: calc(var(--fs, 11px) + 3px); }
+.res .t { font-size: calc(var(--fs, 11px) + 2px); }
+.res .s { font-size: calc(var(--fs, 11px) - 1px); }
+.empty { font-size: calc(var(--fs, 11px) + 2px); }
+.toast { font-size: calc(var(--fs, 11px) + 2px); }
+.letter-item .d { font-size: calc(var(--fs, 11px) + 3px); }
+.letter-item .p { font-size: calc(var(--fs, 11px) + 1px); }
+.letter-item .n { font-size: calc(var(--fs, 11px)); }
+.paper { font-size: calc(var(--fs, 11px) + 3px); }
+.reply { font-size: calc(var(--fs, 11px) + 2px); }
+.reply .who-s { font-size: calc(var(--fs, 11px)); }
+.reply-form textarea { font-size: calc(var(--fs, 11px) + 3px); }
+.writing { font-size: calc(var(--fs, 11px) + 2px); }
+.menu .tapbar button { padding: 0; width: auto; min-width: 0; text-align: center; }

@@ -121,7 +121,10 @@
             b.onclick = function () { hideAnim($('menu')); it.fn(); };
             box.appendChild(b);
         });
+        // 손가락을 떼는 순간 메뉴가 눌리지 않게 잠깐 막기
+        $('menu').style.pointerEvents = 'none';
         $('menu').hidden = false;
+        setTimeout(function () { $('menu').style.pointerEvents = ''; }, 380);
     }
     $('menu').addEventListener('click', function (e) { if (e.target === $('menu')) hideAnim($('menu')); });
 
