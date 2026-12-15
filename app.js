@@ -259,7 +259,27 @@
         }).catch(function () {});
     }
 
-    function tapHTML(m) { return m.react ? '<span class="tap">' + esc(m.react) + '</span>' : ''; }
+    // 이모지를 그림으로 그려서 동그라미 정가운데에 (기기마다 이모지 글꼴 위치가 달라 글자로는 위아래가 어긋남)
+    var tapCache = {};
+    function tapImg(e) {
+        if (tapCache[e]) return tapCache[e];
+        try {
+            var S = 96, c = document.createElement('canvas'); c.width = S; c.height = S;
+            var x = c.getContext('2d');
+            x.font = '64px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+            x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+            var mt = x.measureText(e);
+            var w = (mt.actualBoundingBoxLeft || 0) + (mt.actualBoundingBoxRight || mt.width);
+            var h = (mt.actualBoundingBoxAscent || 52) + (mt.actualBoundingBoxDescent || 12);
+            x.fillText(e, (S - w) / 2 + (mt.actualBoundingBoxLeft || 0), (S - h) / 2 + (mt.actualBoundingBoxAscent || 52));
+            return (tapCache[e] = c.toDataURL('image/png'));
+        } catch (err) { return ''; }
+    }
+    function tapHTML(m) {
+        if (!m.react) return '';
+        var src = tapImg(m.react);
+        return '<span class="tap">' + (src ? '<img alt="' + esc(m.react) + '" src="' + src + '">' : esc(m.react)) + '</span>';
+    }
     function bubbleHTML(m) {
         var raw = String(m.text || '');
         var t = stripOOC(raw), tp = tapHTML(m);
