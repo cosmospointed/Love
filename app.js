@@ -837,9 +837,10 @@
     $('setup-key-make').addEventListener('click', function () {
         newKeyText = Core.newKey();
         $('setup-key-text').textContent = newKeyText;
-        $('setup-key-show').hidden = false; this.hidden = true;
+        $('setup-key-show').hidden = false; this.hidden = true; $('setup-key-have').hidden = true;
     });
     $('setup-key-copy').addEventListener('click', function () { copy(newKeyText); });
+    $('setup-key-have').addEventListener('click', function () { $('setup-key-new').hidden = true; $('setup-key-paste').hidden = false; });
     $('setup-key-ok').addEventListener('change', function () { $('setup-key-done').disabled = !this.checked; });
     $('setup-key-done').addEventListener('click', async function () {
         Core.keyText(newKeyText); newKeyText = '';
