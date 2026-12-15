@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div id="app">
@@ -56,15 +56,17 @@
   <!-- 채팅 -->
   <section id="chat" class="page" hidden>
     <header class="chat-head">
-      <div class="who">
+      <button type="button" class="glass back" id="btn-back" aria-label="뒤로"><span class="chev">‹</span><span class="badge" id="unread" hidden></span></button>
+      <button type="button" class="who" id="btn-profile" aria-label="프로필">
         <div class="avatar" id="head-avatar"></div>
         <div class="name" id="head-name"></div>
-      </div>
+      </button>
       <div class="head-btns">
         <button class="icon-btn" id="btn-search" aria-label="검색">검색</button>
         <button class="icon-btn heart" id="btn-favs" aria-label="하트 모아 보기">♡</button>
         <button class="icon-btn" id="btn-reload" aria-label="새로 고침">↻</button>
       </div>
+      <button type="button" class="glass round" id="btn-video" aria-label="새로 고침"><span class="vcam"></span></button>
     </header>
     <div class="msgs" id="msgs"></div>
     <form class="composer" id="composer">
@@ -131,13 +133,38 @@
     <div class="sheet-body" id="sheet-body"></div>
   </div>
 
+  <div class="profile" id="profile" hidden>
+    <div class="pf-top">
+      <button type="button" class="glass round" id="pf-back" aria-label="닫기"><span class="chev">‹</span></button>
+      <button type="button" class="glass pill" id="pf-edit">편집</button>
+    </div>
+    <div class="pf-scroll" id="pf-scroll">
+      <div class="pf-head">
+        <div class="avatar pf-avatar" data-avatar></div>
+        <h2 id="pf-name"></h2>
+        <div class="pf-sub" id="pf-sub"></div>
+      </div>
+      <div class="pf-actions">
+        <button type="button" data-pf="search"><span class="ic"><span class="mag"></span></span>검색</button>
+        <button type="button" data-pf="favs"><span class="ic">♡</span>하트</button>
+        <button type="button" data-pf="reload"><span class="ic">↻</span>새로 고침</button>
+      </div>
+      <div class="pf-tabs" id="pf-tabs">
+        <button type="button" data-t="info" class="on">정보</button>
+        <button type="button" data-t="photos">사진</button>
+        <button type="button" data-t="favs">하트</button>
+      </div>
+      <div id="pf-body"></div>
+    </div>
+  </div>
+
   <div class="menu-back" id="menu" hidden><div class="menu" id="menu-box"></div></div>
   <div class="modal-back" id="modal" hidden><div class="modal" id="modal-box"></div></div>
   <div class="viewer" id="viewer" hidden><img id="viewer-img" alt=""></div>
   <div class="toast" id="toast" hidden></div>
 </div>
-<script src="core.js?v=9"></script>
-<script src="theme.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="core.js?v=11"></script>
+<script src="theme.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

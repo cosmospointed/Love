@@ -291,6 +291,7 @@
         }
         msgs.innerHTML = out.join('');
         $('head-avatar').setAttribute('data-avatar', '');
+        updateUnread();
         paintAvatars();
         msgs.querySelectorAll('img[data-src]').forEach(function (img) {
             Core.imageURL(img.getAttribute('data-src')).then(function (u) { if (u) img.src = u; }).catch(function () {});
@@ -368,7 +369,7 @@
         var idx = -1; store.chat.forEach(function (m, i) { if (m.id === id) idx = i; });
         if (idx < 0) return;
         if (store.chat.length - idx > shown) shown = store.chat.length - idx + 20;
-        closeSheet(); go('chat');
+        closeSheet(); $('profile').hidden = true; go('chat');
         setTimeout(function () {
             var el = msgs.querySelector('[data-id="' + CSS.escape(id) + '"]');
             if (!el) return;
@@ -412,7 +413,7 @@
         var m = { id: uid('m'), from: 'me', text: text, at: stamp() };
         pendingIds[m.id] = 1;
         store.chat.push(m); failed = false;
-        input.value = ''; autoGrow(input, 130); syncComposer();
+        input.value = ''; autoGrow(input, 130); syncComposer(); markSeen();
         renderChat(); scrollBottom();
         saving++;
         try {
@@ -479,6 +480,91 @@
         $('sheet-body').innerHTML = favs.length ? favs.map(function (m) { return resHTML(m); }).join('') : '<div class="empty">말풍선을 꾹 눌러 하트를 눌러 보세요</div>';
     });
     $('btn-reload').addEventListener('click', function () { reload(false); });
+    $('btn-video').addEventListener('click', function () { reload(false); });
+    $('btn-back').addEventListener('click', function () { markSeen(); go('letters'); });
+    $('btn-profile').addEventListener('click', function () { openProfile(); });
+
+    // ---------------------------------------------------------------- 밀린 수 (마지막으로 확인한 뒤 온 시우 메시지)
+    function seenAt() { try { return localStorage.getItem('clip_seen') || ''; } catch (e) { return ''; } }
+    function markSeen() {
+        var last = ''; store.chat.forEach(function (m) { if (m.from === 'ai' && m.at > last) last = m.at; });
+        try { localStorage.setItem('clip_seen', last || stamp()); } catch (e) {}
+        updateUnread();
+    }
+    function updateUnread() {
+        var s = seenAt();
+        if (!s) {
+            var last = ''; store.chat.forEach(function (m) { if (m.from === 'ai' && m.at > last) last = m.at; });
+            s = last || stamp(); try { localStorage.setItem('clip_seen', s); } catch (e) {}
+        }
+        var n = store.chat.filter(function (m) { return m.from === 'ai' && m.at > s; }).length;
+        $('unread').textContent = n > 999 ? '999+' : String(n); $('unread').hidden = n === 0;
+    }
+
+    // ---------------------------------------------------------------- 프로필
+    var pfTab = 'info';
+    function openProfile() {
+        $('pf-name').textContent = name('ai');
+        $('pf-sub').textContent = profVal('ai_sub') || '';
+        $('profile').hidden = false; $('pf-scroll').scrollTop = 0;
+        paintAvatars(); renderProfileTab();
+    }
+    function closeProfile() { $('profile').hidden = true; }
+    function josa(w, withJong, noJong) {
+        var c = String(w || '').charCodeAt(String(w || '').length - 1);
+        return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28) ? withJong : noJong;
+    }
+    function dPlus(day) {
+        var p = String(day || '').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if (!p) return '';
+        var a = new Date(+p[1], +p[2] - 1, +p[3]), t = new Date(); t.setHours(0, 0, 0, 0);
+        return 'D+' + (Math.round((t - a) / 86400000) + 1);
+    }
+    function renderProfileTab() {
+        document.querySelectorAll('#pf-tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-t') === pfTab); });
+        var out = [];
+        if (pfTab === 'info') {
+            var rows = String(profVal('ai_info') || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+                var i = l.search(/[:：]/);
+                return i > 0 ? '<div class="pf-row"><span class="k">' + esc(l.slice(0, i).trim()) + '</span><span class="v">' + esc(l.slice(i + 1).trim()) + '</span></div>'
+                    : '<div class="pf-row"><span class="v">' + esc(l) + '</span></div>';
+            });
+            if (rows.length) out.push('<div class="pf-card">' + rows.join('') + '</div>');
+            var met = profVal('met_date'), dp = dPlus(met);
+            var aiN = store.chat.filter(function (m) { return m.from === 'ai'; }).length, meN = store.chat.length - aiN;
+            out.push('<div class="pf-card">'
+                + (dp ? '<div class="pf-row line"><span class="v">우리가 만난 지</span><span class="v d">' + dp + '</span></div>' : '')
+                + '<div class="pf-row line"><span class="v">주고받은 메시지</span><span class="v">' + store.chat.length + '</span></div>'
+                + '<div class="pf-row line"><span class="v">받은 편지</span><span class="v">' + Object.keys(store.letters || {}).length + '</span></div>'
+                + '</div>');
+            out.push('<div class="pf-card" data-open-settings><div class="pf-row line"><span class="v" style="color:#0b84fe">설정 열기</span><span class="v" style="color:#c7c7cc">›</span></div></div>');
+            out.push('<p class="pf-note">' + esc(name('user')) + josa(name('user'), '과', '와') + ' ' + esc(name('ai')) + '의 대화는 세라픽스 보안 채널로 잠겨 있어, 열쇠 없이는 누구도 읽을 수 없습니다.</p>');
+        } else if (pfTab === 'photos') {
+            var imgs = store.chat.filter(function (m) { return m.img; }).reverse();
+            out.push(imgs.length ? '<div class="pf-grid">' + imgs.map(function (m) { return '<div data-pimg="' + esc(m.img) + '" data-jump="' + esc(m.id) + '"></div>'; }).join('') + '</div>'
+                : '<div class="empty">주고받은 사진이 없어요</div>');
+        } else {
+            var favs = store.chat.filter(function (m) { return m.fav; }).reverse();
+            out.push(favs.length ? favs.map(function (m) { return resHTML(m); }).join('') : '<div class="empty">말풍선을 꾹 눌러 하트를 눌러 보세요</div>');
+        }
+        $('pf-body').innerHTML = out.join('');
+        $('pf-body').querySelectorAll('[data-pimg]').forEach(function (el) {
+            Core.imageURL(el.getAttribute('data-pimg')).then(function (u) { if (u) el.style.backgroundImage = 'url("' + u + '")'; }).catch(function () {});
+        });
+    }
+    $('pf-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { pfTab = b.getAttribute('data-t'); renderProfileTab(); } });
+    $('pf-back').addEventListener('click', closeProfile);
+    $('pf-edit').addEventListener('click', function () { closeProfile(); go('settings'); });
+    $('pf-body').addEventListener('click', function (e) {
+        if (e.target.closest('[data-open-settings]')) { closeProfile(); go('settings'); return; }
+        var j = e.target.closest('[data-jump]'); if (j) { closeProfile(); jumpTo(j.getAttribute('data-jump')); }
+    });
+    document.querySelector('.pf-actions').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-pf]'); if (!b) return;
+        var a = b.getAttribute('data-pf');
+        if (a === 'search') openSheet('검색', true);
+        else if (a === 'favs') { pfTab = 'favs'; renderProfileTab(); }
+        else { reload(false); }
+    });
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Core.token() && Core.keyText() && !running) reload(true); });
 
     // ---------------------------------------------------------------- 편지
@@ -588,11 +674,18 @@
         ['photo', '사진 규칙', '사진을 아예 안 보내게 하려면 "사진은 보내지 마."', '아주 가끔(대화 여러 번에 한 번 정도), 상황에 어울릴 때만 (사진: 설명) 형식으로 사진을 보낼 수 있어.']
     ];
     var THINK = [['off', '끄기'], ['low', '낮음'], ['medium', '보통'], ['high', '높음']];
+    var PROFILE_DEF = {
+        ai_sub: '세라픽스 · 인포서 PX-01',
+        ai_info: '코드네임: 스펙터\n본명: 윤시우\n소속: 세라픽스\n직책: 인포서 (PX-01)',
+        met_date: '2026-06-15'
+    };
+    function profVal(k) { return (cfg && cfg[k] !== undefined) ? cfg[k] : PROFILE_DEF[k]; }
     function baseCfg() {
         var c = JSON.parse(JSON.stringify(cfg || {}));
         if (!cfgExists) { c.ai_name = c.ai_name || DEF_NAME.ai; c.user_name = c.user_name || DEF_NAME.user; }
         c.prompt = c.prompt || {}; c.models = c.models || { main: [], light: [] }; c.think = c.think || { chat: 'high', letter: 'high' };
         c.timezone = c.timezone || 'Asia/Seoul';
+        Object.keys(PROFILE_DEF).forEach(function (k) { if (c[k] === undefined) c[k] = PROFILE_DEF[k]; });
         return c;
     }
     function dirty() { return !!form && (JSON.stringify(form) !== JSON.stringify(baseCfg()) || !cfgExists); }
@@ -624,6 +717,9 @@
             + (f.ai_photo ? '<button class="btn small" id="set-photo-del">프사 지우기</button>' : '') + '</div><input type="file" id="set-photo-input" accept="image/*" hidden></div>'
             + '<div class="field"><label>AI 이름</label><input type="text" data-k="ai_name" value="' + esc(f.ai_name || '') + '"></div>'
             + '<div class="field"><label>나를 부를 이름</label><input type="text" data-k="user_name" value="' + esc(f.user_name || '') + '"></div>'
+            + '<div class="field"><label>프로필 한 줄</label><div class="desc">프로필 화면에서 이름 아래 작게</div><input type="text" data-k="ai_sub" value="' + esc(f.ai_sub || '') + '"></div>'
+            + '<div class="field"><label>프로필 정보</label><div class="desc">한 줄에 하나씩 "이름: 내용"</div><textarea data-k="ai_info">' + esc(f.ai_info || '') + '</textarea></div>'
+            + '<div class="field"><label>만난 날</label><div class="desc">예: 2026-06-15 · 프로필에 D+일수로 떠요</div><input type="text" data-k="met_date" value="' + esc(f.met_date || '') + '" placeholder="2026-06-15"></div>'
             + '<div class="field"><label>시간대</label><div class="desc">기기 시간대와 같아야 해요</div><input type="text" data-k="timezone" value="' + esc(f.timezone || 'Asia/Seoul') + '"></div>'
             + '</div>');
         h.push('<div class="set-title">프롬프트</div><div class="card"><p class="hint" style="margin-top:0">{ai} {user}는 이름으로 바뀌어요</p>'
