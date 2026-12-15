@@ -548,3 +548,15 @@ textarea { line-height: 1.5; }
 }
 #letters .scroll { padding-top: calc(var(--safe-t) + 58px); }
 #letter-view .scroll { padding-top: calc(var(--safe-t) + 56px); }
+
+/* ---------- 아이콘 (그림을 글자색으로 칠함) */
+.mi { display: block; width: 1em; height: 1em; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+.mi-search { -webkit-mask-image: url(icons/search.png); mask-image: url(icons/search.png); }
+.mi-heart { -webkit-mask-image: url(icons/heart.png); mask-image: url(icons/heart.png); }
+.mi-refresh { -webkit-mask-image: url(icons/refresh.png); mask-image: url(icons/refresh.png); }
+.mi-phone { -webkit-mask-image: url(icons/phone.png); mask-image: url(icons/phone.png); }
+.pf-actions .ic .mi { width: 1.05em; height: 1.05em; }
+
+/* 전화 버튼: 동그라미 없이 진회색 전화기 */
+.call-btn { width: 40px; height: 40px; display: none; align-items: center; justify-content: center; color: #3a3a3c; font-size: 23px; }
+#app.imsg .call-btn { display: inline-flex; }
